@@ -33,15 +33,19 @@ import com.sdk.glassessdksample.ui.wifi.p2p.WifiP2pManagerSingleton
 import android.net.wifi.p2p.WifiP2pDevice
 import android.net.wifi.p2p.WifiP2pInfo
 import org.greenrobot.eventbus.EventBus
+import android.widget.Toast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.delay
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.delay
+import com.sdk.glassessdksample.ui.BleIpBridge
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: AcitivytMainBinding
@@ -523,11 +527,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
     
-    private fun getDeviceIpFromBLE(): String? {
-        // 这里应该通过BLE特征值读取获取眼镜的IP地址
-        // 根据你的日志，眼镜会通过BLE上报IP地址
-        // 暂时返回一个示例IP，实际应该从BLE数据中解析
-        return "192.168.49.79"
+    private suspend fun getDeviceIpFromBLE(): String? {
+        // Wait up to 10 seconds for the glasses to broadcast their IP via BLE notification.
+        // The IP arrives through BleIpBridge.onCharacteristicChanged() which is wired into
+        // MyBluetoothReceiver.onCharacteristicChange().
+        return withTimeoutOrNull(10_000L) {
+            BleIpBridge.instance.ip.first { it != null }
+        }
     }
     
     private fun downloadMediaList(deviceIp: String) {
@@ -584,7 +590,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
     
-    private fun parseMediaList(content: String) {
+    private suspend fun parseMediaList(content: String) {
         // 解析媒体配置文件内容 - 这是一个包含JPG文件名的文本文件
         Log.i("DataDownload", "Parsing media list content...")
         
@@ -736,17 +742,13 @@ class MainActivity : AppCompatActivity() {
     }
     
     private fun showDownloadSuccess(message: String) {
-        // Show success message to user
         Log.i("DataDownload", "SUCCESS: $message")
-        // You can implement a Toast or Snackbar here
-        // Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
-    
+
     private fun showDownloadError(message: String) {
-        // Show error message to user
         Log.e("DataDownload", "ERROR: $message")
-        // You can implement a Toast or Snackbar here
-        // Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "エラー: $message", Toast.LENGTH_LONG).show()
     }
 
     private fun testConnection(deviceIp: String): Boolean {

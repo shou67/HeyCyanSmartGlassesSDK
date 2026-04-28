@@ -40,6 +40,9 @@ class MyBluetoothReceiver : QCBluetoothCallbackCloneReceiver() {
     }
 
     override fun onCharacteristicChange(address: String?, uuid: String?, data: ByteArray?) {
+        if (data != null) {
+            BleIpBridge.instance.onCharacteristicChanged(data)
+        }
     }
 
     override fun onCharacteristicRead(uuid: String?, data: ByteArray?) {

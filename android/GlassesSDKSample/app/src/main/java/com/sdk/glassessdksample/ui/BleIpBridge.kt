@@ -9,6 +9,10 @@ class BleIpBridge {
     private val _ip = MutableStateFlow<String?>(null)
     val ip = _ip.asStateFlow()
 
+    companion object {
+        val instance: BleIpBridge by lazy { BleIpBridge() }
+    }
+
     //This is a placeholder. You'll need to integrate this with your actual BLE characteristic change notifications.
     fun onCharacteristicChanged(value: ByteArray) {
         // Example: payload like "ip:192.168.49.79" or raw bytes; adjust parsing as needed
