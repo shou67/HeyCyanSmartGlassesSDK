@@ -550,4 +550,21 @@ extension BluetoothManager: QCSDKManagerDelegate {
             }
         }
     }
+
+    // MARK: - Voice Wakeup Notification Bridge
+
+    /// Enable voice wakeup on the glasses and forward wakeup events to BusinessAssistant.
+    public func enableVoiceWakeupForAssistant() {
+        setVoiceWakeup(enabled: true) { success in
+            if success {
+                print("✅ Voice wakeup enabled for BusinessAssistant")
+            }
+        }
+    }
+
+    // Called by the SDK when the glasses fire a voice wakeup event.
+    // Wire this into the appropriate SDK delegate callback when the SDK exposes it.
+    public func notifyVoiceWakeupFired() {
+        NotificationCenter.default.post(name: .glassesVoiceWakeup, object: nil)
+    }
 }
